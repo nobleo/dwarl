@@ -44,6 +44,18 @@ def test_lidar_matches_analytic_wall():
     assert abs(lidar.scan(yaw)[0, right] - 2.0) < 1e-3
 
 
+def test_rotated_box_keeps_its_yaw():
+    w = make_world(1)
+    # a wall 3 m long along y once rotated by 90 deg; its face is 2 m in front of the robot
+    write_tile_map(w, 0, np.array([[BOX, 2.1, 0.0, np.pi / 2, 3.0, 0.1]]), 1.0)
+    w.set_robot_pose(np.array([0]), np.zeros((1, 2)), np.zeros(1))
+    mujoco.mj_forward(w.model, w.data)
+    assert not w.collided_envs().any()  # unrotated, the wall would run through the robot
+    lidar = Lidar2D(w, num_rays=360, max_range=8.0)
+    _, yaw = w.robot_pose()
+    assert abs(lidar.scan(yaw)[0, np.argmin(np.abs(lidar.angles))] - 2.0) < 1e-3
+
+
 def test_map_swap_updates_collisions():
     w = make_world(2)
     write_tile_map(w, 0, np.array([[BOX, 0.0, 0.0, 0.0, 0.5, 0.5]]), 0.5)  # box on top of robot 0

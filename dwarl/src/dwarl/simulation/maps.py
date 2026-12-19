@@ -36,6 +36,7 @@ def write_tile_map(world: TiledWorld, env: int, primitives: np.ndarray, height: 
         m.geom_rbound[used] = np.linalg.norm(half, axis=-1)
         m.geom_contype[used] = 1
         m.geom_conaffinity[used] = 1
+        m.geom_sameframe[used] = 0  # else MuJoCo ignores the runtime geom_quat
         m.geom_rgba[used] = _OBSTACLE_RGBA
 
     if len(unused):
